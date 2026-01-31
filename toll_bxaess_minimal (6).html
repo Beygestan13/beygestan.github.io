@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ŧœl·l ɓxæß</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: black;
+      color: #0f0;
+      font-family: monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .screen { display: none; text-align: center; }
+    .active { display: block; }
+    h1 { font-weight: normal; letter-spacing: 2px; }
+    button {
+      background: black;
+      color: #0f0;
+      border: 2px solid #0f0;
+      padding: 10px 16px;
+      margin: 8px;
+      cursor: pointer;
+      font-family: monospace;
+    }
+    button:hover { background: #0f0; color: black; }
+    .highlight {
+      border-color: #f0f;
+      color: #f0f;
+      box-shadow: 0 0 10px #f0f;
+    }
+    .word {
+      display: inline-block;
+      margin: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA INICIAL -->
+  <div id="home" class="screen active">
+    <h1>Ŧœl·l ɓxæß</h1>
+    <button onclick="goEnigma()">Ŧœl·l ɓxæßɣ</button>
+    <button onclick="goAlphabet()">Ŧœl·l ɓxæßɣ</button>
+    <br />
+    <button class="highlight" onclick="goGame()">Ŧœl·l ɓxæßɣ</button>
+    <div id="secretButton" style="display:none; margin-top:12px;">
+      <button onclick="goTranslator()">▣</button>
+    </div>
+  </div>
+
+  <!-- TELA ALFABETO -->
+  <div id="alphabet" class="screen">
+    <h1>Alfabeto</h1>
+    <pre style="text-align:left; display:inline-block;">
+A = ʃ
+B = Ŧ
+C = ꝗ
+D = ß
+E = œ
+F = Ⱥ
+G = Ɡ
+H = ƺ
+I = x
+J = ʎ
+K = ϰ
+L = ʞ
+M = l·l
+N = æ
+O = ɣ
+P = ʠ
+Q = ꟼ
+R = Ʀ
+S = ϟ
+T = Ѧ
+U = ʊ
+V = ɓ
+W = Ѡ
+X = Ꭓ
+Y = ʯ
+Z = ʑ
+    </pre>
+    <br />
+    <button onclick="goHome()">Voltar</button>
+  </div>
+
+  <!-- TELA ENIGMA -->
+  <div id="enigma" class="screen">
+    <h1 id="cipher">
+      ɣʞʃ, œϟϟœ œ ʊl·l œæxꞬl·lʃ,<br />
+      ßœϟꝗʊŦƦʃ œ ßœϟɓœæßœ-ɣ
+    </h1>
+    <button onclick="translateText()">Traduzir</button>
+    <br />
+    <button onclick="goHome()">Voltar</button>
+  </div>
+
+  <!-- TELA TRADUTOR -->
+  <div id="translator" class="screen">
+    <h1>Tradutor</h1>
+    <textarea id="cipherInput" rows="4" cols="30" placeholder="Digite o texto cifrado aqui" style="background:black;color:#0f0;border:2px solid #0f0;font-family:monospace;"></textarea>
+    <br /><br />
+    <button onclick="translateCipher()">Traduzir</button>
+    <pre id="plainOutput" style="margin-top:12px;"></pre>
+    <button onclick="goHome()">Voltar</button>
+  </div>
+
+  <!-- TELA JOGO -->
+  <div id="game" class="screen">
+    <div id="gameArea"></div>
+    <br />
+    <button onclick="goHome()">Voltar</button>
+  </div>
+
+  <script>
+    const screens = {
+      home: document.getElementById('home'),
+      enigma: document.getElementById('enigma'),
+      game: document.getElementById('game'),
+      alphabet: document.getElementById('alphabet'),
+      translator: document.getElementById('translator')
+    };
+
+    const gameArea = document.getElementById('gameArea');
+    const secretButton = document.getElementById('secretButton');
+
+    let clicks = Number(localStorage.getItem('toll_clicks') || 0);
+
+    if (clicks >= 7) secretButton.style.display = 'block';
+
+    function show(screen) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[screen].classList.add('active');
+    }
+
+    function goHome() { show('home'); }
+    function goEnigma() { show('enigma'); }
+    function goAlphabet() { show('alphabet'); }
+    function goTranslator() { show('translator'); }
+    function goGame() {
+      show('game');
+      if (gameArea.children.length === 0) addWord();
+    }
+
+    function translateText() {
+      document.getElementById('cipher').innerText = 'Ola, esse é um enigma, descubra e desvende-o';
+    }
+
+    function addWord() {
+      const span = document.createElement('span');
+      span.className = 'word';
+      span.innerText = 'Ŧœl·l ɓxæßɣ';
+      span.onclick = () => {
+        clicks++;
+        localStorage.setItem('toll_clicks', clicks);
+        addWord();
+        if (clicks >= 7) secretButton.style.display = 'block';
+      };
+      gameArea.appendChild(span);
+    }
+
+    const cipherMap = {
+      'ʃ':'A','Ŧ':'B','ꝗ':'C','ß':'D','œ':'E','Ⱥ':'F','Ɡ':'G','ƺ':'H','x':'I','ʎ':'J','ϰ':'K','ʞ':'L','l·l':'M','æ':'N','ɣ':'O','ʠ':'P','ꟼ':'Q','Ʀ':'R','ϟ':'S','Ѧ':'T','ʊ':'U','ɓ':'V','Ѡ':'W','Ꭓ':'X','ʯ':'Y','ʑ':'Z'
+    };
+
+    function translateCipher() {
+      let text = document.getElementById('cipherInput').value;
+      let output = text;
+
+      Object.keys(cipherMap)
+        .sort((a, b) => b.length - a.length)
+        .forEach(k => {
+          output = output.split(k).join(cipherMap[k]);
+        });
+
+      document.getElementById('plainOutput').innerText = output;
+    }
+  </script>
+</body>
+</html>
